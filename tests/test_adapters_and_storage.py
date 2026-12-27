@@ -15,7 +15,8 @@ from relayatlas.adapters import (AntigravityAdapter, ClaudeAdapter, CodexAdapter
                                 GrokExportAdapter, OpenCodeAdapter, scan_all_local)
 from relayatlas.adapters.base import (clean_display_title, normalize_path,
                                       open_sqlite_readonly, parse_timestamp)
-from relayatlas.config import AppConfig
+import relayatlas.config as config_mod
+from relayatlas.config import AppConfig, default_data_dir
 from relayatlas.models import DispatchTicket, GraphEdge, MachineNode, SessionRecord, TopicCluster
 from relayatlas.scrubber import SecretScrubber
 from relayatlas.storage import AtlasStore
@@ -44,10 +45,15 @@ class Fixture(unittest.TestCase):
 
 class Helpers(Fixture):
     def test_config(self):
+        in_source_tree = (Path(config_mod.__file__).resolve().parents[1] / "pyproject.toml").is_file()
         with patch.dict(os.environ, {}, clear=True):
             config = AppConfig()
             self.assertEqual((config.host, config.port), ("127.0.0.1", 18790))
-            self.assertEqual(config.data_dir, Path(__file__).resolve().parents[1] / "data")
+            if in_source_tree:
+                self.assertEqual(config.data_dir, Path(__file__).resolve().parents[1] / "data")
+            else:
+                self.assertEqual(config.data_dir, default_data_dir())
+                self.assertIn("mindmesh", config.data_dir.name.lower())
         values = dict(APP_NAME="Test", DATA_DIR=str(self.root), HOST="localhost", PORT="9000",
                       NODE_ID="node", LLM_API_KEY="test-only", LLM_BASE_URL="local", LLM_MODEL="model")
         with patch.dict(os.environ, {"RELAYATLAS_" + key: val for key, val in values.items()}):

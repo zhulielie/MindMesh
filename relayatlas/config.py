@@ -2,6 +2,7 @@ import json
 import os
 import socket
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,18 +19,25 @@ def env(name: str, default: str = "") -> str:
     return default
 
 
+def _safe_home() -> Path:
+    try:
+        return Path.home()
+    except RuntimeError:
+        return Path(tempfile.gettempdir())
+
+
 def _user_data_dir() -> Path:
     if os.name == "nt":
         local = os.getenv("LOCALAPPDATA", "").strip()
         if local:
             return Path(local) / "MindMesh"
-        return Path.home() / ".mindmesh"
+        return _safe_home() / ".mindmesh"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "MindMesh"
+        return _safe_home() / "Library" / "Application Support" / "MindMesh"
     xdg = os.getenv("XDG_DATA_HOME", "").strip()
     if xdg:
         return Path(xdg) / "mindmesh"
-    return Path.home() / ".local" / "share" / "mindmesh"
+    return _safe_home() / ".local" / "share" / "mindmesh"
 
 
 def default_data_dir() -> Path:
