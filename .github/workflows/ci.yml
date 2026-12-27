@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }} · Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pytest
+
+      - name: Verify packaged web assets
+        run: |
+          python -I -c "from pathlib import Path; import relayatlas; root = Path(relayatlas.__file__).parent / 'web'; assert (root / 'template.html').is_file() and (root / 'stargraph.js').is_file(), f'Missing packaged web assets in {root}'"
+
+      - name: Run pytest (UTF-8)
+        env:
+          PYTHONIOENCODING: utf-8
+        run: pytest -v
+
+      - name: Run pytest & CLI smoke check (Windows cp1252)
+        if: runner.os == 'Windows'
+        env:
+          PYTHONIOENCODING: cp1252
+        run: |
+          pytest -v
+          python mindmesh.py --demo --seed-only --data-dir "$env:RUNNER_TEMP\mm-demo"
+          $env:MINDMESH_DATA_DIR = "$env:RUNNER_TEMP\mm-demo"
+          python mindmesh.py baton "workstation-a:antigravity:mm-1" | Out-Null

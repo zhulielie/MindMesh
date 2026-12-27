@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mindmesh"
+version = "1.0.0"
+description = "Local-first, zero-dependency multi-machine AI conversation mindmap, force-directed star graph, and Context Baton relay hub."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "zhulielie" }]
+keywords = [
+    "ai-agents",
+    "mindmap",
+    "context-handoff",
+    "developer-tools",
+    "local-first",
+    "sqlite-fts5",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+mindmesh = "relayatlas.cli:main"
+relayatlas = "relayatlas.cli:main"
+
+[tool.setuptools]
+py-modules = ["mindmesh"]
+
+[tool.setuptools.packages.find]
+include = ["relayatlas*"]
+
+[tool.setuptools.package-data]
+relayatlas = ["web/*.html", "web/*.js"]
